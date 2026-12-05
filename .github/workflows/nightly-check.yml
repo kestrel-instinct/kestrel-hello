@@ -1,0 +1,20 @@
+name: nightly-check
+on:
+  schedule:
+    - cron: '17 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hit a real endpoint and record the result
+        run: |
+          code=$(curl -s -o body.txt -w '%{http_code}' https://api.github.com/zen)
+          echo "### nightly-check" >> "$GITHUB_STEP_SUMMARY"
+          echo "- time: $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- endpoint: api.github.com/zen" >> "$GITHUB_STEP_SUMMARY"
+          echo "- http: $code" >> "$GITHUB_STEP_SUMMARY"
+          echo "- body: $(cat body.txt)" >> "$GITHUB_STEP_SUMMARY"
+          test "$code" = "200"
